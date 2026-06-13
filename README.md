@@ -14,9 +14,10 @@ A full-stack web application that recommends the perfect gemstone based on **Ved
 
 - 🔮 **Personalized Recommendations** — Get gemstone suggestions based on your zodiac sign, goals, and budget
 - 💎 **9 Navaratna Gemstones** — Complete data for all 9 sacred Vedic gemstones
+- 🖼️ **Gemstone Gallery** — Browse all 9 gemstones in a shopping-style grid with detailed modal views
 - 🎯 **Smart Matching** — Scoring algorithm considers zodiac compatibility, goal alignment, and budget fit
 - 🏆 **Dual Recommendations** — Receive a *Best Match* (within budget) and a *Premium Pick* (upgrade option)
-- 🔐 **User Authentication** — Sign up and sign in with JWT-based authentication
+- 🔐 **User Authentication** — Sign up and sign in with JWT-based authentication (required to get recommendations)
 - 📜 **Search History** — View your past gemstone searches and their results (requires login)
 - 🌙 **Beautiful Dark UI** — Modern glassmorphism design with gold & purple accents
 - 📱 **Fully Responsive** — Works seamlessly on desktop, tablet, and mobile
@@ -115,7 +116,8 @@ gemstone-recommendation/
 │   │   ├── pages/
 │   │   │   ├── SignUp.jsx           # Sign up page
 │   │   │   ├── SignIn.jsx           # Sign in page
-│   │   │   └── History.jsx          # Search history page
+│   │   │   ├── History.jsx          # Search history page
+│   │   │   └── Gallery.jsx          # Gemstone gallery & detail modal
 │   │   ├── App.jsx                  # Main app with routing & navbar
 │   │   ├── main.jsx                 # React entry point
 │   │   └── index.css                # Complete design system
@@ -318,7 +320,7 @@ Each gemstone is scored based on the user's input:
 ### Phase 1 — Enhanced Features
 - [x] 🔐 **User Authentication** — Sign up / Login with JWT so users can save their recommendations
 - [x] 📜 **Recommendation History** — Store past recommendations per user
-- [ ] 🖼️ **Gemstone Gallery** — Browse all 9 gemstones with detailed individual pages
+- [x] 🖼️ **Gemstone Gallery** — Browse all 9 gemstones with detailed individual pages
 - [ ] 🌐 **Multi-language Support** — Hindi and English toggle
 - [ ] 📊 **Admin Dashboard** — Add, edit, or delete gemstones from a dashboard UI
 

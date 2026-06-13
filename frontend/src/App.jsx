@@ -7,17 +7,25 @@ import ResultsSection from "./components/ResultsSection";
 import SignUp from "./pages/SignUp";
 import SignIn from "./pages/SignIn";
 import History from "./pages/History";
+import Gallery from "./pages/Gallery";
 import "./index.css";
 
 const API_URL = "http://localhost:5000/api";
 
 function HomePage() {
-  const [view, setView] = useState("form"); // "form" | "loading" | "results"
+  const [view, setView] = useState("form"); // "form" | "loading" | "results" | "auth-required"
   const [results, setResults] = useState(null);
   const [error, setError] = useState("");
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const navigate = useNavigate();
 
   const handleSubmit = async (formData) => {
+    // Block unauthenticated users from getting results
+    if (!user) {
+      setView("auth-required");
+      return;
+    }
+
     setView("loading");
     setError("");
 
@@ -57,7 +65,7 @@ function HomePage() {
   return (
     <>
       {/* Hero */}
-      {view === "form" && (
+      {(view === "form" || view === "auth-required") && (
         <section className="hero-section">
           <h1 className="hero-title">
             Discover Your <span className="highlight">Perfect Gemstone</span>
@@ -73,6 +81,36 @@ function HomePage() {
       {error && (
         <div className="auth-error" style={{ marginBottom: "20px" }}>
           {error}
+        </div>
+      )}
+
+      {/* Auth Required Gate */}
+      {view === "auth-required" && (
+        <div className="auth-gate">
+          <div className="auth-gate-card">
+            <span className="auth-gate-icon">🔒</span>
+            <h2 className="auth-gate-title">Sign In Required</h2>
+            <p className="auth-gate-text">
+              You need to sign in to get personalized gemstone recommendations.
+              Create a free account to unlock your perfect gemstone match!
+            </p>
+            <div className="auth-gate-actions">
+              <Link to="/signin" className="btn-submit auth-gate-btn" id="gate-signin-btn">
+                🔓 Sign In
+              </Link>
+              <Link to="/signup" className="btn-submit auth-gate-btn auth-gate-btn--secondary" id="gate-signup-btn">
+                ✨ Create Account
+              </Link>
+            </div>
+            <button
+              className="btn-back"
+              onClick={() => setView("form")}
+              style={{ marginTop: "16px" }}
+              id="gate-back-btn"
+            >
+              ← Go Back
+            </button>
+          </div>
         </div>
       )}
 
@@ -118,6 +156,9 @@ function Navbar() {
       <nav className="nav-links">
         <Link to="/" className="btn-nav" id="nav-home">
           🏠 Home
+        </Link>
+        <Link to="/gallery" className="btn-nav" id="nav-gallery">
+          🖼️ Gallery
         </Link>
         {user ? (
           <>
@@ -179,6 +220,7 @@ function App() {
           <Route path="/signup" element={<SignUp />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/history" element={<History />} />
+          <Route path="/gallery" element={<Gallery />} />
         </Routes>
       </main>
     </div>
