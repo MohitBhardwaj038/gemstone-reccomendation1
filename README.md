@@ -6,6 +6,7 @@ A full-stack web application that recommends the perfect gemstone based on **Ved
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 
 ---
 
@@ -15,8 +16,50 @@ A full-stack web application that recommends the perfect gemstone based on **Ved
 - 💎 **9 Navaratna Gemstones** — Complete data for all 9 sacred Vedic gemstones
 - 🎯 **Smart Matching** — Scoring algorithm considers zodiac compatibility, goal alignment, and budget fit
 - 🏆 **Dual Recommendations** — Receive a *Best Match* (within budget) and a *Premium Pick* (upgrade option)
+- 🔐 **User Authentication** — Sign up and sign in with JWT-based authentication
+- 📜 **Search History** — View your past gemstone searches and their results (requires login)
 - 🌙 **Beautiful Dark UI** — Modern glassmorphism design with gold & purple accents
 - 📱 **Fully Responsive** — Works seamlessly on desktop, tablet, and mobile
+
+---
+
+## 🔐 Authentication
+
+The app features a complete JWT-based authentication system:
+
+- **Sign Up** — Create an account with name, email, and password (min 6 characters)
+- **Sign In** — Log in with your email and password
+- **JWT Tokens** — Secure token-based authentication (7-day expiry)
+- **Protected Routes** — History page requires authentication
+- **Password Hashing** — Passwords are securely hashed with bcrypt
+- **Guest Access** — The gemstone recommendation feature works without login too
+
+### Auth Endpoints
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|:---:|
+| `POST` | `/api/auth/signup` | Register new user | ❌ |
+| `POST` | `/api/auth/signin` | Log in | ❌ |
+| `GET` | `/api/auth/me` | Get current user | ✅ |
+
+---
+
+## 📜 Search History
+
+Logged-in users automatically get their searches saved:
+
+- **Automatic Saving** — Every recommendation search is saved to your history
+- **View Past Results** — Expandable cards showing search inputs and recommendation results
+- **Delete Individual Entries** — Remove specific history items
+- **Clear All History** — Bulk delete all past searches
+
+### History Endpoints
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|:---:|
+| `GET` | `/api/history` | Get user's search history | ✅ |
+| `DELETE` | `/api/history/:id` | Delete a history entry | ✅ |
+| `DELETE` | `/api/history` | Clear all history | ✅ |
 
 ---
 
@@ -24,9 +67,10 @@ A full-stack web application that recommends the perfect gemstone based on **Ved
 
 | Layer | Technology |
 |-------|-----------|
-| **Frontend** | React, Vite, Axios |
+| **Frontend** | React, Vite, React Router, Axios |
 | **Backend** | Node.js, Express.js |
 | **Database** | MongoDB (Mongoose ODM) |
+| **Authentication** | JWT (jsonwebtoken), bcryptjs |
 | **Styling** | Vanilla CSS (Glassmorphism, Animations) |
 
 ---
@@ -38,33 +82,48 @@ gemstone-recommendation/
 │
 ├── backend/
 │   ├── controllers/
-│   │   └── gemstoneController.js   # Recommendation logic & API handlers
+│   │   ├── authController.js        # Auth handlers (signup, signin, getMe)
+│   │   ├── gemstoneController.js    # Recommendation logic & API handlers
+│   │   └── historyController.js     # Search history CRUD
+│   ├── middleware/
+│   │   └── auth.js                  # JWT auth middleware (requireAuth, optionalAuth)
 │   ├── models/
-│   │   └── Gemstone.js             # Mongoose schema
+│   │   ├── Gemstone.js              # Mongoose schema for gemstones
+│   │   ├── SearchHistory.js         # Mongoose schema for search history
+│   │   └── User.js                  # Mongoose schema for users
 │   ├── routes/
-│   │   └── gemstoneRoutes.js       # API route definitions
+│   │   ├── authRoutes.js            # Auth route definitions
+│   │   ├── gemstoneRoutes.js        # Gemstone API routes
+│   │   └── historyRoutes.js         # History route definitions
 │   ├── seed/
-│   │   ├── seedData.js             # 9 Navaratna gemstones data
-│   │   └── seed.js                 # Database seeding script
-│   ├── server.js                   # Express server entry point
-│   ├── .env                        # Environment variables
+│   │   ├── seedData.js              # 9 Navaratna gemstones data
+│   │   └── seed.js                  # Database seeding script
+│   ├── server.js                    # Express server entry point
+│   ├── .env.example                 # Example environment variables
 │   └── package.json
 │
 ├── frontend/
 │   ├── public/
-│   │   └── gemstones/              # Gemstone images
+│   │   └── gemstones/               # Gemstone images
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── GemstoneForm.jsx    # User input form
-│   │   │   ├── GemstoneCard.jsx    # Gemstone display card
-│   │   │   └── ResultsSection.jsx  # Results layout
-│   │   ├── App.jsx                 # Main app component
-│   │   ├── main.jsx                # React entry point
-│   │   └── index.css               # Complete design system
+│   │   │   ├── GemstoneForm.jsx     # User input form
+│   │   │   ├── GemstoneCard.jsx     # Gemstone display card
+│   │   │   └── ResultsSection.jsx   # Results layout
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx      # Auth state management
+│   │   ├── pages/
+│   │   │   ├── SignUp.jsx           # Sign up page
+│   │   │   ├── SignIn.jsx           # Sign in page
+│   │   │   └── History.jsx          # Search history page
+│   │   ├── App.jsx                  # Main app with routing & navbar
+│   │   ├── main.jsx                 # React entry point
+│   │   └── index.css                # Complete design system
 │   ├── index.html
 │   ├── vite.config.js
 │   └── package.json
 │
+├── .gitignore
 └── README.md
 ```
 
@@ -92,15 +151,16 @@ cd backend
 npm install
 ```
 
-Create a `.env` file in the `backend` folder:
+Create a `.env` file in the `backend` folder (see `.env.example`):
 
 ```env
 PORT=5000
 MONGODB_URI=your_mongodb_connection_string_here
+JWT_SECRET=your_jwt_secret_here
 ```
 
-> 💡 Replace `your_mongodb_connection_string_here` with your MongoDB URI.  
-> Example: `mongodb+srv://username:password@cluster.mongodb.net/gemstone-app`
+> 💡 Replace the values with your actual MongoDB URI and a secure JWT secret.  
+> Example MongoDB URI: `mongodb+srv://username:password@cluster.mongodb.net/gemstone-app`
 
 ### 3. Seed the Database
 
@@ -138,16 +198,35 @@ Frontend will run on `http://localhost:5173`
 
 ## 🔌 API Endpoints
 
-| Method | Endpoint | Description | Body |
-|--------|----------|-------------|------|
-| `GET` | `/api/gemstones` | Get all gemstones | — |
-| `POST` | `/api/recommend` | Get recommendations | `{ name, zodiac, goal, budget }` |
+### Gemstone Endpoints
 
-### Example Request
+| Method | Endpoint | Description | Auth | Body |
+|--------|----------|-------------|:---:|------|
+| `GET` | `/api/gemstones` | Get all gemstones | ❌ | — |
+| `POST` | `/api/recommend` | Get recommendations | Optional | `{ name, zodiac, goal, budget }` |
+
+### Auth Endpoints
+
+| Method | Endpoint | Description | Auth | Body |
+|--------|----------|-------------|:---:|------|
+| `POST` | `/api/auth/signup` | Register | ❌ | `{ name, email, password }` |
+| `POST` | `/api/auth/signin` | Login | ❌ | `{ email, password }` |
+| `GET` | `/api/auth/me` | Current user | ✅ | — |
+
+### History Endpoints
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|:---:|
+| `GET` | `/api/history` | Get search history | ✅ |
+| `DELETE` | `/api/history/:id` | Delete one entry | ✅ |
+| `DELETE` | `/api/history` | Clear all history | ✅ |
+
+### Example: Get Recommendation
 
 ```bash
 curl -X POST http://localhost:5000/api/recommend \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{
     "name": "Rahul",
     "zodiac": "Leo",
@@ -156,27 +235,16 @@ curl -X POST http://localhost:5000/api/recommend \
   }'
 ```
 
-### Example Response
+### Example: Sign Up
 
-```json
-{
-  "success": true,
-  "data": {
-    "userName": "Rahul",
-    "primaryMatch": {
-      "name": "Ruby",
-      "hindiName": "Manik",
-      "planet": "Sun (Surya)",
-      "zodiacs": ["Leo", "Aries"],
-      "goals": ["career", "wealth", "health", "wisdom"],
-      "priceRange": { "min": 5000, "max": 50000 },
-      "color": "#E0115F",
-      "description": "Ruby, the king of gemstones...",
-      "benefits": "Enhances self-confidence..."
-    },
-    "premiumPick": { ... }
-  }
-}
+```bash
+curl -X POST http://localhost:5000/api/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Rahul",
+    "email": "rahul@example.com",
+    "password": "password123"
+  }'
 ```
 
 ---
@@ -186,7 +254,7 @@ curl -X POST http://localhost:5000/api/recommend \
 The app includes data for the **9 Navaratna** (sacred Vedic gemstones):
 
 | # | Gemstone | Hindi Name | Planet | Associated Zodiacs | Price Range (₹) |
-|---|----------|-----------|--------|-------------------|-----------------|
+|---|----------|-----------|--------|-------------------|-----------------| 
 | 1 | Ruby | Manik | Sun | Leo, Aries | 5K – 50K |
 | 2 | Pearl | Moti | Moon | Cancer | 2K – 25K |
 | 3 | Red Coral | Moonga | Mars | Aries, Scorpio | 3K – 30K |
@@ -223,6 +291,7 @@ Each gemstone is scored based on the user's input:
 - **Font**: [Outfit](https://fonts.google.com/specimen/Outfit) (Google Fonts)
 - **Animations**: Floating background orbs, fade-in transitions, hover effects
 - **Responsive**: Mobile-first design with CSS Grid
+- **Navigation**: Full navbar with Home, History, Sign In/Sign Up, and Logout buttons
 
 ---
 
@@ -247,8 +316,8 @@ Each gemstone is scored based on the user's input:
 ## 🚀 Future Improvements
 
 ### Phase 1 — Enhanced Features
-- [ ] 🔐 **User Authentication** — Sign up / Login with JWT so users can save their recommendations
-- [ ] 📜 **Recommendation History** — Store past recommendations per user
+- [x] 🔐 **User Authentication** — Sign up / Login with JWT so users can save their recommendations
+- [x] 📜 **Recommendation History** — Store past recommendations per user
 - [ ] 🖼️ **Gemstone Gallery** — Browse all 9 gemstones with detailed individual pages
 - [ ] 🌐 **Multi-language Support** — Hindi and English toggle
 - [ ] 📊 **Admin Dashboard** — Add, edit, or delete gemstones from a dashboard UI
@@ -305,4 +374,3 @@ This project is open source and available under the [MIT License](LICENSE).
 ---
 
 <p align="center">Made with ❤️ and 💎</p>
-

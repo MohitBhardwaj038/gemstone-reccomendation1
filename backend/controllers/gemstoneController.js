@@ -1,4 +1,5 @@
 const Gemstone = require("../models/Gemstone");
+const SearchHistory = require("../models/SearchHistory");
 
 // GET /api/gemstones - Get all gemstones
 const getAllGemstones = async (req, res) => {
@@ -101,6 +102,47 @@ const getRecommendation = async (req, res) => {
           ? fallbackPremium.gemstone
           : null,
     };
+
+    // Save to search history if user is authenticated
+    if (req.userId) {
+      try {
+        await SearchHistory.create({
+          userId: req.userId,
+          searchInput: { name, zodiac, goal, budget: budgetNum },
+          results: {
+            primaryMatch: recommendations.primaryMatch
+              ? {
+                  name: recommendations.primaryMatch.name,
+                  hindiName: recommendations.primaryMatch.hindiName,
+                  planet: recommendations.primaryMatch.planet,
+                  color: recommendations.primaryMatch.color,
+                  description: recommendations.primaryMatch.description,
+                  benefits: recommendations.primaryMatch.benefits,
+                  priceRange: recommendations.primaryMatch.priceRange,
+                  zodiacs: recommendations.primaryMatch.zodiacs,
+                  goals: recommendations.primaryMatch.goals,
+                }
+              : null,
+            premiumPick: recommendations.premiumPick
+              ? {
+                  name: recommendations.premiumPick.name,
+                  hindiName: recommendations.premiumPick.hindiName,
+                  planet: recommendations.premiumPick.planet,
+                  color: recommendations.premiumPick.color,
+                  description: recommendations.premiumPick.description,
+                  benefits: recommendations.premiumPick.benefits,
+                  priceRange: recommendations.premiumPick.priceRange,
+                  zodiacs: recommendations.premiumPick.zodiacs,
+                  goals: recommendations.premiumPick.goals,
+                }
+              : null,
+          },
+        });
+      } catch (historyError) {
+        // Don't fail the request if history save fails
+        console.error("Failed to save search history:", historyError.message);
+      }
+    }
 
     res.status(200).json({
       success: true,

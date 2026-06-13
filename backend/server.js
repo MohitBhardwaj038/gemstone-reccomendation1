@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const gemstoneRoutes = require("./routes/gemstoneRoutes");
+const authRoutes = require("./routes/authRoutes");
+const historyRoutes = require("./routes/historyRoutes");
 
 dotenv.config();
 
@@ -15,6 +17,8 @@ app.use(express.json());
 
 // Routes
 app.use("/api", gemstoneRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/history", historyRoutes);
 
 // Health check
 app.get("/", (req, res) => {
